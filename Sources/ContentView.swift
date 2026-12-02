@@ -15779,7 +15779,11 @@ private struct SidebarFooter: View {
 #if DEBUG
         SidebarDevFooter(updateViewModel: updateViewModel, fileExplorerState: fileExplorerState, modifierKeyMonitor: modifierKeyMonitor, onSendFeedback: onSendFeedback)
 #else
+        // Work Terminal: the build's signature at the right of the footer
+        // buttons, on their row, so the footer keeps its stock height and
+        // the workspace list above it is not covered.
         SidebarFooterButtons(updateViewModel: updateViewModel, fileExplorerState: fileExplorerState, modifierKeyMonitor: modifierKeyMonitor, onSendFeedback: onSendFeedback)
+            .overlay(alignment: .trailing) { WorkTerminalSignature().allowsHitTesting(false) }
             .padding(.leading, 6)
             .padding(.trailing, 10)
             .padding(.bottom, 6)

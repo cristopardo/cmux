@@ -110,3 +110,13 @@ private struct WorkTerminalToolbarButton: View {
         }
     }
 }
+
+/// Work Terminal: the signature at the bottom of the left sidebar.
+struct WorkTerminalSignature: View {
+    var body: some View {
+        Text(verbatim: "by cristopardo")
+            .cmuxFont(size: 11, weight: .medium)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(Text(verbatim: "by cristopardo"))
+    }
+}
