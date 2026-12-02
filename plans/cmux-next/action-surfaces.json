@@ -66126,6 +66126,19 @@
           }
         },
         {
+          "enabled_when" : "can_perform",
+          "id" : "notifications.dismissHighlight",
+          "kind" : "action",
+          "order" : 4,
+          "visible_when" : {
+            "debug_only" : false,
+            "feature" : null,
+            "requires" : [
+
+            ]
+          }
+        },
+        {
           "choices" : {
             "argument" : "color",
             "more_opens_palette" : false,
@@ -66189,7 +66202,7 @@
           "enabled_when" : "can_perform",
           "id" : "palette.workspaceColor",
           "kind" : "choices",
-          "order" : 4,
+          "order" : 5,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66202,7 +66215,7 @@
           "enabled_when" : "can_perform",
           "id" : "workspace.newBelow",
           "kind" : "action",
-          "order" : 5,
+          "order" : 6,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66215,7 +66228,7 @@
           "enabled_when" : "can_perform",
           "id" : "home.messageAbout",
           "kind" : "action",
-          "order" : 6,
+          "order" : 7,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66226,7 +66239,7 @@
         },
         {
           "kind" : "separator",
-          "order" : 7
+          "order" : 8
         },
         {
           "choices" : {
@@ -66240,7 +66253,7 @@
           "enabled_when" : "can_perform",
           "id" : "moveWorkspaceToGroup",
           "kind" : "choices",
-          "order" : 8,
+          "order" : 9,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66257,7 +66270,7 @@
           "enabled_when" : "can_perform",
           "id" : "workspace.moveToSpace",
           "kind" : "choices",
-          "order" : 9,
+          "order" : 10,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66270,7 +66283,7 @@
           "enabled_when" : "can_perform",
           "id" : "groupSelectedWorkspaces",
           "kind" : "action",
-          "order" : 10,
+          "order" : 11,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66283,7 +66296,7 @@
           "enabled_when" : "can_perform",
           "id" : "removeWorkspaceFromGroup",
           "kind" : "action",
-          "order" : 11,
+          "order" : 12,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66294,7 +66307,7 @@
         },
         {
           "kind" : "separator",
-          "order" : 12
+          "order" : 13
         },
         {
           "children" : [
@@ -66340,7 +66353,7 @@
           ],
           "folder" : "copy",
           "kind" : "folder",
-          "order" : 13,
+          "order" : 14,
           "title" : "Copy",
           "title_key" : "menu.folder.copy",
           "title_table" : "Localizable"
@@ -66580,20 +66593,20 @@
           ],
           "folder" : "more",
           "kind" : "folder",
-          "order" : 14,
+          "order" : 15,
           "title" : "More",
           "title_key" : "menu.folder.more",
           "title_table" : "Localizable"
         },
         {
           "kind" : "separator",
-          "order" : 15
+          "order" : 16
         },
         {
           "enabled_when" : "can_perform",
           "id" : "workspace.toggleArchive",
           "kind" : "action",
-          "order" : 16,
+          "order" : 17,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
@@ -66606,7 +66619,7 @@
           "enabled_when" : "can_perform",
           "id" : "closeWorkspace",
           "kind" : "action",
-          "order" : 17,
+          "order" : 18,
           "visible_when" : {
             "debug_only" : false,
             "feature" : null,
