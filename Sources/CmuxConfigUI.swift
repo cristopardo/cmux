@@ -5,6 +5,18 @@ import CmuxFoundation
 struct CmuxConfigUIDefinition: Codable, Sendable, Hashable {
     var newWorkspace: CmuxConfigButtonPlacement?
     var surfaceTabBar: CmuxSurfaceTabBarUIDefinition?
+    /// Work Terminal: a window-wide toolbar row between the titlebar and the
+    /// pane tab bars. See ``CmuxToolbarUIDefinition``.
+    var toolbar: CmuxToolbarUIDefinition?
+}
+
+/// The window toolbar row: `ui.toolbar.buttons` names entries of
+/// `ui.surfaceTabBar.buttons` (by id, usually the action id). Those buttons
+/// leave the pane tab bars and show once per window in a fixed row under the
+/// titlebar, so opening tabs never pushes them around. An empty or absent list
+/// keeps the stock layout.
+struct CmuxToolbarUIDefinition: Codable, Sendable, Hashable {
+    var buttons: [String]?
 }
 
 struct CmuxSurfaceTabBarUIDefinition: Codable, Sendable, Hashable {

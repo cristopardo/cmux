@@ -4825,7 +4825,8 @@ class TabManager: ObservableObject {
         globalConfigPath: String,
         settingPresets: [String: CmuxSettingValue] = [:],
         terminalCommandSourcePaths: [String: String],
-        workspaceCommands: [String: CmuxResolvedCommand]
+        workspaceCommands: [String: CmuxResolvedCommand],
+        toolbarButtonIDs: Set<String> = []
     ) {
         for workspace in tabs {
             workspace.applySurfaceTabBarButtons(
@@ -4834,7 +4835,8 @@ class TabManager: ObservableObject {
                 globalConfigPath: globalConfigPath,
                 settingPresets: settingPresets,
                 terminalCommandSourcePaths: terminalCommandSourcePaths,
-                workspaceCommands: workspaceCommands
+                workspaceCommands: workspaceCommands,
+                toolbarButtonIDs: toolbarButtonIDs
             )
         }
     }

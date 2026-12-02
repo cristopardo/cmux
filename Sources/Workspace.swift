@@ -4763,7 +4763,8 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         globalConfigPath: String,
         settingPresets: [String: CmuxSettingValue] = [:],
         terminalCommandSourcePaths: [String: String],
-        workspaceCommands: [String: CmuxResolvedCommand]
+        workspaceCommands: [String: CmuxResolvedCommand],
+        toolbarButtonIDs: Set<String> = []
     ) {
         surfaceTabBarButtonConfiguration = SurfaceTabBarButtonConfiguration(
             buttons: buttons,
@@ -4771,7 +4772,8 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
             globalConfigPath: globalConfigPath,
             settingPresets: settingPresets,
             terminalCommandSourcePaths: terminalCommandSourcePaths,
-            workspaceCommands: workspaceCommands
+            workspaceCommands: workspaceCommands,
+            toolbarButtonIDs: toolbarButtonIDs
         )
         let buttons = buttons.filter { button in
             guard case .builtIn(let builtInAction) = button.action else { return true }
@@ -4831,7 +4833,7 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
         surfaceTabBarButtonSourcePath = sourcePath
         surfaceTabBarButtonGlobalConfigPath = globalConfigPath
 
-        let bonsplitButtons = buttons.map { button in
+        let bonsplitButtons = buttons.filter { !toolbarButtonIDs.contains($0.id) }.map { button in
             let executable = executableButtons[button.id]
             let allowProjectLocalIcon = executable.map {
                 CmuxConfigExecutor.isTrustedSurfaceButton(
@@ -4862,7 +4864,8 @@ final class Workspace: Identifiable, ObservableObject, FilePreviewTabMetadataHos
             globalConfigPath: configuration.globalConfigPath,
             settingPresets: configuration.settingPresets,
             terminalCommandSourcePaths: configuration.terminalCommandSourcePaths,
-            workspaceCommands: configuration.workspaceCommands
+            workspaceCommands: configuration.workspaceCommands,
+            toolbarButtonIDs: configuration.toolbarButtonIDs
         )
     }
 
@@ -15609,6 +15612,28 @@ extension Workspace: BonsplitDelegate {
         )
 #endif
         executeSurfaceTabBarCommandButton(identifier: identifier, inPane: pane)
+    }
+
+    /// Work Terminal: run a button of the window toolbar row against this
+    /// workspace's focused pane, exactly as if it had been clicked in that
+    /// pane's tab bar.
+    func executeToolbarButton(_ button: CmuxSurfaceTabBarButton) {
+        guard let pane = bonsplitController.focusedPaneId ?? bonsplitController.allPaneIds.first else {
+            return
+        }
+        if case .builtIn(let builtInAction) = button.action {
+            switch builtInAction {
+            case .newTerminal:
+                _ = newTerminalSurface(inPane: pane, inheritWorkingDirectoryFallback: true)
+                return
+            case .newBrowser:
+                _ = newBrowserSurface(inPane: pane)
+                return
+            default:
+                break
+            }
+        }
+        executeSurfaceTabBarCommandButton(identifier: button.id, inPane: pane)
     }
 
     func splitTabBar(_ controller: BonsplitController, didRequestTabContextAction action: TabContextAction, for tab: Bonsplit.Tab, inPane pane: PaneID) {

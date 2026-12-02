@@ -1835,7 +1835,15 @@ struct ContentView: View {
         // workspace must also report itself hidden and input-inactive.
         let isShowingWorkspaces = sidebarSelectionState.selection != .home
 
-        return ZStack {
+        return VStack(spacing: 0) {
+            // Work Terminal: the window toolbar row (ui.toolbar.buttons).
+            WorkTerminalToolbarRow(
+                configStore: cmuxConfigStore,
+                tabManager: tabManager,
+                backgroundColor: appearance.resolvedChromeBackgroundColor,
+                colorScheme: appearance.chromeColorScheme
+            )
+            ZStack {
             ZStack {
                 ForEach(mountedWorkspaces) { tab in
                     let isSelectedWorkspace = selectedWorkspaceId == tab.id
@@ -1870,6 +1878,7 @@ struct ContentView: View {
             .allowsHitTesting(sidebarSelectionState.selection == .tabs)
             .accessibilityHidden(sidebarSelectionState.selection != .tabs)
         }
+            }
         .modifier(WorkspacePresentationModeContentTopPaddingModifier(
             isFullScreen: isFullScreen,
             runtimeCache: workspacePresentationModeRuntimeCache

@@ -1874,6 +1874,10 @@ final class CmuxConfigStore: ObservableObject {
     /// configured.
     @Published private(set) var workspaceGroupConfigs: [CmuxResolvedWorkspaceGroupConfig] = []
     @Published private(set) var surfaceTabBarButtons: [CmuxSurfaceTabBarButton] = CmuxSurfaceTabBarButton.defaults
+    /// Work Terminal: ids of `surfaceTabBarButtons` shown in the window toolbar
+    /// row instead of the pane tab bars (`ui.toolbar.buttons`). Empty keeps
+    /// the stock layout.
+    @Published private(set) var toolbarButtonIDs: [String] = []
     /// Original action-registry reference keyed by resolved surface-tab button id.
     /// Inline buttons have no entry; this survives resolution so discovery UI
     /// never has to infer action identity from equal payloads.
@@ -2403,6 +2407,13 @@ final class CmuxConfigStore: ObservableObject {
         }
         surfaceTabBarWorkspaceCommands = resolvedWorkspaceButtons.workspaceCommands
         surfaceTabBarButtons = resolvedWorkspaceButtons.buttons
+        let configuredToolbarIDs = localConfig?.ui?.toolbar?.buttons
+            ?? globalConfig?.ui?.toolbar?.buttons
+            ?? []
+        let resolvedToolbarIDs = configuredToolbarIDs.filter { visibleSurfaceButtonIDs.contains($0) }
+        if toolbarButtonIDs != resolvedToolbarIDs {
+            toolbarButtonIDs = resolvedToolbarIDs
+        }
         notificationHooks = resolvedNotificationHooks
         resolvedNewWorkspaceActionCache = resolvedNewWorkspaceAction.action
         resolvedNewWorkspaceCommandCache = resolvedNewWorkspaceAction.command
@@ -2963,7 +2974,8 @@ final class CmuxConfigStore: ObservableObject {
             globalConfigPath: globalConfigPath,
             settingPresets: settingPresets,
             terminalCommandSourcePaths: surfaceTabBarCommandSourcePaths,
-            workspaceCommands: surfaceTabBarWorkspaceCommands
+            workspaceCommands: surfaceTabBarWorkspaceCommands,
+            toolbarButtonIDs: Set(toolbarButtonIDs)
         )
     }
 
