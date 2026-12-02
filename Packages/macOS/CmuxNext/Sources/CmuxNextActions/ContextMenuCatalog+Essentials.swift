@@ -54,14 +54,16 @@ nonisolated enum ContextMenuEssentials {
         // #66977 ("pls fix ux", "too much stuff here": ~50 rows, More ▸ Options ▸ Notification Sound ▸):
         // the everyday rows at the top, as Chrome's, Arc's and Linear's row menus: the name field and
         // swatches (Rename and the color row, MenuIdentityHeader), Pin, Mark as Read / Unread (#44931;
-        // the App shows the one that fits the row, `exclusiveRows`), New Workspace Below, Ask Chief
+        // the App shows the one that fits the row, `exclusiveRows`), Dismiss Highlight (only while the
+        // row rings, SidebarContextMenus; #67066 had dropped it from every menu), New Workspace Below, Ask Chief
         // About This… (u5402), the group rows (Lawrence 2026-10-14: "my groups UI is lost"), Copy ▸,
         // one flat More (`workspaceMore`), then Archive and Close (#48536). Move ▸ (window and Space
         // moves) read as a second Move beside Move to Group: Move to Space ▸ (shown only with a
         // second Space) joins Move to Group, Move to New Window sits in More, and Duplicate to Space,
         // Move to Window… and Merge Into… are in the palette.
         .workspaceRow: Rows(top: [.action("renameWorkspace"), .action("palette.toggleWorkspacePin"),
-                                  .action("palette.markWorkspaceRead"), .action("palette.markWorkspaceUnread"), .choices("palette.workspaceColor"),
+                                  .action("palette.markWorkspaceRead"), .action("palette.markWorkspaceUnread"),
+                                  .action("notifications.dismissHighlight"), .choices("palette.workspaceColor"),
                                   .action("workspace.newBelow"), .action("home.messageAbout")],
                             group: [.choices("moveWorkspaceToGroup"), .choices("workspace.moveToSpace"), .action("groupSelectedWorkspaces"),
                                     .action("removeWorkspaceFromGroup")],

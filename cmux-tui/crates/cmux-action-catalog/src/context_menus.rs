@@ -254,14 +254,16 @@ const COPY_FOLDER: &[Entry] = &[Entry::Folder("copy", Vec::new())];
 pub const ESSENTIALS: &[(&str, Essentials)] = &[
     // #66977 ("pls fix ux", "too much stuff here": ~50 rows, More ▸ Options ▸ Notification Sound ▸):
     // the everyday rows at the top, as Chrome's, Arc's and Linear's row menus: the name field and
-    // swatches, Pin, Mark as Read / Unread (#44931), New Workspace Below, Ask Chief About This…
+    // swatches, Pin, Mark as Read / Unread (#44931), Dismiss Highlight (only while the row rings;
+    // #67066 had dropped it from every menu), New Workspace Below, Ask Chief About This…
     // (u5402), the group rows (Lawrence 2026-10-14), Copy ▸, one flat More ([`WORKSPACE_MORE`]),
     // then Archive and Close (#48536). Move ▸ read as a second Move beside Move to Group: Move to
     // Space ▸ (shown only with a second Space) joins Move to Group, Move to New Window sits in More,
     // and Duplicate to Space, Move to Window… and Merge Into… are in the palette.
     ("workspaceRow", Essentials {
         top: &[A("renameWorkspace"), A("palette.toggleWorkspacePin"),
-               A("palette.markWorkspaceRead"), A("palette.markWorkspaceUnread"), C("palette.workspaceColor"),
+               A("palette.markWorkspaceRead"), A("palette.markWorkspaceUnread"),
+               A("notifications.dismissHighlight"), C("palette.workspaceColor"),
                A("workspace.newBelow"), A("home.messageAbout")],
         group: &[C("moveWorkspaceToGroup"), C("workspace.moveToSpace"), A("groupSelectedWorkspaces"),
                  A("removeWorkspaceFromGroup")],
