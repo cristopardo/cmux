@@ -185,6 +185,15 @@ fn workspace_menus_are_one_level_deep_with_a_flat_more() {
         }
     }
     let shown = context_menus::referenced_ids(&menu.entries);
+    // #67066 cut More to a fixed list and Dismiss Highlight fell out of the menu; it is a top-level
+    // row of the one-row menu (the sidebar keeps it while the row rings), none of the selection's.
+    assert!(
+        menu.entries.contains(&Entry::Action("notifications.dismissHighlight")),
+        "Dismiss Highlight is not a top-level workspace row: {:?}",
+        menu.entries
+    );
+    let selection = menu.selection.as_ref().expect("selection menu");
+    assert!(!context_menus::referenced_ids(selection).contains(&"notifications.dismissHighlight"));
     assert!(!shown.contains(&"notifications.setWorkspaceSound"), "Notification Sound is back");
     assert!(!shown.iter().any(|id| *id == "workspace.closeAll"), "Close All is back");
 }

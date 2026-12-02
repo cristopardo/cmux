@@ -52,8 +52,9 @@ struct ContextMenuEssentialsTests {
         // The group rows keep their own top-level section (Lawrence 2026-10-14: "my groups UI is lost").
         // Mark as Read and Mark as Unread follow Pin, as in classic (#44931); the App shows the one that fits the dot.
         // #66977: no Move ▸ beside Move to Group (Move to Space ▸ joins the group rows when bound, here it is not).
+        // Dismiss Highlight follows them; the sidebar keeps it only while the row rings (SidebarContextMenus, cx-epgo).
         #expect(rows(menu) == ["renameWorkspace", "palette.toggleWorkspacePin", "palette.markWorkspaceRead", "palette.markWorkspaceUnread",
-                               "palette.workspaceColor", "workspace.newBelow", "home.messageAbout", "—",
+                               "notifications.dismissHighlight", "palette.workspaceColor", "workspace.newBelow", "home.messageAbout", "—",
                                "moveWorkspaceToGroup", "groupSelectedWorkspaces", "removeWorkspaceFromGroup", "—", "palette.copyWorkspaceLink", "More", "—",
                                "workspace.toggleArchive", "closeWorkspace"])
         // Move to Group > Frontend names the group as a target, as the handler needs.
@@ -65,6 +66,18 @@ struct ContextMenuEssentialsTests {
         #expect(more.contains("workspace.duplicate"))
         // Mark as Read and Unread moved up, not into More twice.
         #expect(!more.contains("palette.markWorkspaceRead") && !more.contains("palette.markWorkspaceUnread"))
+    }
+
+    /// #67066 (#66977) cut More to a fixed list and Dismiss Highlight fell out of every workspace menu, though the
+    /// sidebar still shows it while a row rings (cx-epgo, classic's cmux#42210). It is a top-level row of the
+    /// one-row menu, next to Mark as Read; the several-rows menu has none (it acts on one workspace).
+    @Test func theOneRowMenuOffersDismissHighlightAtTheTop() {
+        let target = ActionTargetRef(kind: .workspace, id: "ws")
+        let one = registry().makeContextMenu(for: .workspaceRow, target: target)
+        #expect(rows(one).contains("notifications.dismissHighlight"), "Dismiss Highlight is not on the workspace menu: \(allActions(one))")
+        let several = registry().makeContextMenu(for: .workspaceRow, target: target,
+                                                 entries: ContextMenuCatalog.shared.selectionEntries(for: .workspaceRow))
+        #expect(!allActions(several).contains("notifications.dismissHighlight"))
     }
 
     /// The most submenus deep a menu goes: a top-level submenu is 1, a submenu inside it 2.
