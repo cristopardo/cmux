@@ -5803,6 +5803,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
         guard let workspace = sourceManager.detachWorkspace(tabId: workspaceId) else { return false }
         destinationManager.attachWorkspace(workspace, at: atIndex, select: focus)
+        // Work Terminal: its Claude agents switch to the destination window's account.
+        WorkTerminalAccountHandoff.moveAgents(of: workspace, to: destinationManager)
 
         if focus {
             _ = focusMainWindow(windowId: windowId)
@@ -9824,6 +9826,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func workspaceGroupNewWorkspaceTarget(in context: MainWindowContext) -> WorkspaceGroupNewWorkspaceTarget? {
+        // Work Terminal: a new workspace never lands in a folder because the
+        // selected workspace is in one. Folders are filled on purpose, with
+        // the folder's "+" or by dragging.
+        if WorkTerminalChrome.newWorkspacesJoinSelectedFolder == false { return nil }
         let tabManager = context.tabManager
         guard let selectedWorkspaceId = tabManager.selectedTabId,
               let selectedWorkspace = tabManager.tabs.first(where: { $0.id == selectedWorkspaceId }),

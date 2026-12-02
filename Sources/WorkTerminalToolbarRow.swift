@@ -34,6 +34,10 @@ struct WorkTerminalToolbarRow: View {
                             globalConfigPath: configStore.globalConfigPath
                         ).icon
                     ) {
+                        if button.id == WorkTerminalChrome.newFolderButtonID {
+                            _ = AppDelegate.shared?.createEmptyWorkspaceGroup(tabManager: tabManager)
+                            return
+                        }
                         tabManager.selectedWorkspace?.executeToolbarButton(button)
                     }
                 }
@@ -128,4 +132,82 @@ enum WorkTerminalChrome {
     /// The sidebar footer's account, help and cloud buttons. Settings stay
     /// reachable from the app menu and Cmd-comma.
     static let showsFooterAccountHelpCloud = false
+
+    /// The cmux.json action id of the toolbar's "New folder" button. The row
+    /// runs it natively (File > New Workspace Group) instead of its command,
+    /// which only stock cmux, without this row, would run.
+    static let newFolderButtonID = "work.folder"
+
+    /// Whether a new workspace joins the folder of the selected workspace
+    /// (stock cmux). Off: it is created as a plain workspace.
+    static let newWorkspacesJoinSelectedFolder = false
+}
+
+// MARK: - Account handoff between windows
+
+/// Work Terminal: a workspace moved to another window (drag between windows,
+/// "Move to Window", `cmux move-workspace-to-window`) runs its Claude agents
+/// under that window's account, keeping their conversation.
+///
+/// A window's account is the "account: <name>" line in the description of its
+/// first workspace, written by `wt-account use <name>`: `~/.claude-<name>`, or
+/// `~/.claude` for `default`. Every account links the same `projects` folder,
+/// so the conversation is found under any of them. Each Claude surface whose
+/// account differs is restarted with `cmux restore claude <session>` under the
+/// new `CLAUDE_CONFIG_DIR`; new shells in the workspace inherit it too. With no
+/// account line in the destination window nothing changes.
+@MainActor
+enum WorkTerminalAccountHandoff {
+    static func accountName(of tabManager: TabManager) -> String? {
+        guard let description = tabManager.tabs.first?.customDescription else { return nil }
+        for line in description.split(whereSeparator: \.isNewline) {
+            let text = line.trimmingCharacters(in: .whitespaces)
+            guard text.lowercased().hasPrefix("account:") else { continue }
+            // "account: work2 · Work #2 · someone@example.com" names work2.
+            let value = text.dropFirst("account:".count).trimmingCharacters(in: .whitespaces)
+            let name = value.split(whereSeparator: { $0 == " " || $0 == "·" }).first.map(String.init) ?? ""
+            return name.isEmpty ? nil : name
+        }
+        return nil
+    }
+
+    static func configDirectory(forAccount name: String) -> String {
+        let home = NSHomeDirectory()
+        return name == "default" ? home + "/.claude" : home + "/.claude-" + name
+    }
+
+    static func moveAgents(of workspace: Workspace, to destination: TabManager) {
+        guard let account = accountName(of: destination) else { return }
+        let directory = configDirectory(forAccount: account)
+        guard FileManager.default.fileExists(atPath: directory) else { return }
+        let target = (directory as NSString).standardizingPath
+        workspace.workspaceEnvironment["CLAUDE_CONFIG_DIR"] = directory
+
+        for panelId in workspace.panels.keys {
+            guard var binding = workspace.surfaceResumeBinding(panelId: panelId),
+                  binding.kind == "claude",
+                  let checkpoint = binding.checkpointId, !checkpoint.isEmpty else { continue }
+            let current = binding.launchCommand?.environment?["CLAUDE_CONFIG_DIR"]
+                ?? binding.environment?["CLAUDE_CONFIG_DIR"]
+                ?? NSHomeDirectory() + "/.claude"
+            guard (current as NSString).standardizingPath != target else { continue }
+
+            var environment = binding.environment ?? [:]
+            environment["CLAUDE_CONFIG_DIR"] = directory
+            binding.environment = environment
+            if var launchCommand = binding.launchCommand {
+                var launchEnvironment = launchCommand.environment ?? [:]
+                launchEnvironment["CLAUDE_CONFIG_DIR"] = directory
+                launchCommand.environment = launchEnvironment
+                binding.launchCommand = launchCommand
+            }
+            guard workspace.setSurfaceResumeBinding(binding, panelId: panelId),
+                  let panel = workspace.respawnTerminalSurface(panelId: panelId, command: nil) else { continue }
+            // Give the old agent time to exit, so restore does not find it
+            // still holding the session.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                panel.sendText(" cmux restore claude \(checkpoint)\n")
+            }
+        }
+    }
 }

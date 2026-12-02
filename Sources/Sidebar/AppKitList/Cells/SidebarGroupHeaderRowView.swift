@@ -25,6 +25,8 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
     /// Compact status mode: replaces the unread badge; see `model.statusGlyph`.
     private let statusGlyphView = SidebarCompactStatusGlyphImageView()
     private let plusButton = SidebarHeaderGlyphButton()
+    /// Work Terminal: hover X that removes the folder and keeps its workspaces.
+    private let removeButton = SidebarHeaderGlyphButton()
     private let topDropIndicator = SidebarReorderIndicatorView()
     private let bottomDropIndicator = SidebarReorderIndicatorView()
     private let hintPill = SidebarShortcutHintPillView()
@@ -86,6 +88,10 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
         plusButton.concealImmediately()
         addSubview(plusButton)
 
+        removeButton.onClick = { [weak self] in self?.removeFolder() }
+        removeButton.concealImmediately()
+        addSubview(removeButton)
+
         topDropIndicator.wantsLayer = true
         bottomDropIndicator.wantsLayer = true
         addSubview(topDropIndicator)
@@ -104,6 +110,7 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
         model = nil
         isPointerHovering = false
         plusButton.concealImmediately()
+        removeButton.concealImmediately()
         hintPill.resetForReuse()
     }
 
@@ -253,6 +260,16 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
             localized: "workspaceGroup.newWorkspaceInGroup.a11y",
             defaultValue: "New workspace in group"
         ))
+        removeButton.glyphImage = RenderableSystemSymbol.configuredAppKitImage(
+            systemName: "xmark",
+            pointSize: GlobalFontMagnification.scaledSize(metrics.plusFontSize, percent: percent),
+            weight: .medium
+        )
+        removeButton.contentTintColor = colorResolver.resolvedColor(.secondaryLabelColor, for: colorScheme)
+        removeButton.setAccessibilityLabel(String(
+            localized: "workspaceGroup.removeFolder.a11y",
+            defaultValue: "Remove folder (keeps its workspaces)"
+        ))
 
         backgroundView.layer?.cornerRadius = model.isMultiSelected && !model.isAnchorActive
             ? 6
@@ -303,6 +320,7 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
     private func updatePlusVisibility() {
         let showsHint = model?.shortcutHintText != nil
         plusButton.setRevealed(isPointerHovering && !contextMenuVisible && !showsHint)
+        removeButton.setRevealed(isPointerHovering && !contextMenuVisible && !showsHint)
     }
 
     /// Authoritative hover enforcement: the controller sweeps visible cells
@@ -413,6 +431,7 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
     func selectionPreviewShouldIgnore(_ hitView: NSView) -> Bool {
         hitView === chevronButton || hitView.isDescendant(of: chevronButton)
             || hitView === plusButton || hitView.isDescendant(of: plusButton)
+            || hitView === removeButton || hitView.isDescendant(of: removeButton)
     }
 
     // MARK: Layout
@@ -459,6 +478,7 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
 
         let plusSide = metrics.plusFrame
         plusButton.frame = NSRect(x: contentMaxX - plusSide, y: midY - plusSide / 2, width: plusSide, height: plusSide)
+        removeButton.frame = NSRect(x: plusButton.frame.minX - 2 - plusSide, y: midY - plusSide / 2, width: plusSide, height: plusSide)
 
         iconImageView.frame = centered(metrics.iconFrame)
         x = iconImageView.frame.maxX + 6
@@ -478,7 +498,7 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
             badgeSize = NSSize(width: side, height: side)
         }
 
-        let nameAvailable = max(0, (plusButton.frame.minX - 4) - x
+        let nameAvailable = max(0, (removeButton.frame.minX - 4) - x
             - (badgeSize.width > 0 ? badgeSize.width + 6 : 0))
         let nameSize = nameField.attributedStringValue.size()
         // The field owns ALL remaining width (truncation only when genuinely
@@ -540,6 +560,17 @@ final class SidebarGroupHeaderTableCellView: NSTableCellView {
             return makePlusMenu()
         }
         return makeHeaderMenu()
+    }
+
+    /// Work Terminal: the X removes the folder and keeps its workspaces
+    /// (Ungroup). A pinned empty folder cannot be ungrouped, so it is deleted.
+    private func removeFolder() {
+        guard let model, let actions else { return }
+        if !model.isPinned || model.memberCount > 0 {
+            actions.onUngroup()
+        } else {
+            actions.onDelete()
+        }
     }
 
     // MARK: Menus

@@ -21,7 +21,13 @@ struct SidebarRowPalette {
     var accentColor: NSColor { accent.nsColor(for: colorScheme) }
 
     var selectedBackground: NSColor {
-        sidebarSelectedWorkspaceBackgroundNSColor(
+        if let cardFill = workTerminalWorkspaceCardFillNSColor(
+            customColorHex: model.snapshot.customColorHex,
+            colorScheme: colorScheme
+        ) {
+            return cardFill
+        }
+        return sidebarSelectedWorkspaceBackgroundNSColor(
             for: colorScheme,
             sidebarSelectionColorHex: model.settings.selectionColorHex,
             activeTabIndicatorStyle: model.settings.activeTabIndicatorStyle,

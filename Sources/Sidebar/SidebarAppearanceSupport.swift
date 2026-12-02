@@ -487,6 +487,25 @@ struct SidebarWorkspaceRowBackgroundStyle: Equatable, Hashable {
     static let clear = Self(color: nil, opacity: 0)
 }
 
+/// Work Terminal: a workspace with its own color (the orchestrators) is
+/// painted as a filled card in that color, selected or not, so it reads apart
+/// from the plain ticket cards. Nil when the workspace has no color.
+func workTerminalWorkspaceCardFillNSColor(
+    customColorHex: String?,
+    colorScheme: ColorScheme
+) -> NSColor? {
+    guard let customColorHex else { return nil }
+    return WorkspaceTabColorSettings.displayNSColor(
+        hex: customColorHex,
+        colorScheme: colorScheme,
+        forceBright: false,
+        brightenInDarkMode: false
+    )
+}
+
+/// Work Terminal: opacity of a colored card that is not selected.
+let workTerminalUnselectedCardFillOpacity: Double = 0.45
+
 func sidebarWorkspaceRowExplicitRailNSColor(
     activeTabIndicatorStyle: WorkspaceIndicatorStyle,
     customColorHex: String?,
@@ -551,6 +570,11 @@ func sidebarWorkspaceRowBackgroundStyle(
             forceBright: activeTabIndicatorStyle == .leftRail,
             brightenInDarkMode: brightenInDarkMode
         )
+    }
+
+    if let cardFill = workTerminalWorkspaceCardFillNSColor(customColorHex: customColorHex, colorScheme: colorScheme) {
+        let opacity = isActive ? 1 : workTerminalUnselectedCardFillOpacity / (isMultiSelected ? 2 : 1)
+        return SidebarWorkspaceRowBackgroundStyle(color: cardFill, opacity: opacity)
     }
 
     switch activeTabIndicatorStyle {

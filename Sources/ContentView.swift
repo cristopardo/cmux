@@ -16316,7 +16316,13 @@ struct TabItemView: View, Equatable {
     }
 
     private func selectedWorkspaceBackgroundNSColor(isEmphasized: Bool) -> NSColor {
-        sidebarSelectedWorkspaceBackgroundNSColor(
+        if let cardFill = workTerminalWorkspaceCardFillNSColor(
+            customColorHex: workspaceSnapshot.customColorHex,
+            colorScheme: colorScheme
+        ) {
+            return cardFill
+        }
+        return sidebarSelectedWorkspaceBackgroundNSColor(
             for: colorScheme,
             sidebarSelectionColorHex: sidebarSelectionColorHex,
             activeTabIndicatorStyle: activeTabIndicatorStyle,
