@@ -22,7 +22,10 @@ struct WorkTerminalToolbarRow: View {
     var body: some View {
         let buttons = toolbarButtons
         if !buttons.isEmpty {
+            // Right-aligned, so the buttons sit at the same place in every
+            // window whatever the window width.
             HStack(spacing: 2) {
+                Spacer(minLength: 0)
                 ForEach(buttons, id: \.id) { button in
                     WorkTerminalToolbarButton(
                         button: button,
@@ -34,7 +37,6 @@ struct WorkTerminalToolbarRow: View {
                         tabManager.selectedWorkspace?.executeToolbarButton(button)
                     }
                 }
-                Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
             .frame(height: Self.height)
@@ -119,4 +121,11 @@ struct WorkTerminalSignature: View {
             .foregroundStyle(.secondary)
             .accessibilityLabel(Text(verbatim: "by cristopardo"))
     }
+}
+
+/// Work Terminal: switches for stock cmux chrome the fork leaves out.
+enum WorkTerminalChrome {
+    /// The sidebar footer's account, help and cloud buttons. Settings stay
+    /// reachable from the app menu and Cmd-comma.
+    static let showsFooterAccountHelpCloud = false
 }
